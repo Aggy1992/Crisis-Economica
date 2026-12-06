@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prosperitia: Simulador de Crisis Económica</title>
+<style>
+:root{--bg:#f4f1ea;--card:#fff;--tx:#1d2330;--mut:#5d6677;--ac:#b4440f;--bd:#ddd6c8;--ok:#1d7a4a;--bad:#b3261e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14171f;--card:#1e232e;--tx:#e8eaf0;--mut:#98a1b3;--ac:#ff8a4c;--bd:#33394a;--ok:#4cc789;--bad:#ff7b72}}
+*{box-sizing:border-box}html,body{margin:0}body{background:var(--bg);color:var(--tx);font:16px/1.55 Georgia,'Times New Roman',serif;padding:16px}
+main{max-width:760px;margin:0 auto}h1{font-size:1.5rem;margin:.2rem 0}h2{font-size:1.25rem;margin:.2rem 0 .6rem}
+.sub{color:var(--mut);font-size:.9rem}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:18px;margin:14px 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.st{background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;font-family:system-ui,sans-serif}
+.st b{display:block;font-size:1.2rem}.st span{font-size:.75rem;color:var(--mut)}
+.up{color:var(--bad)}.dn{color:var(--ok)}
+.tag{display:inline-block;font:600 .72rem system-ui,sans-serif;background:var(--bd);color:var(--tx);border-radius:20px;padding:2px 9px;margin:0 4px 6px 0}
+button{font:inherit;width:100%;text-align:left;background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:10px;padding:12px 14px;margin:8px 0;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--ac);outline:none}
+button.p{background:var(--ac);color:#fff;text-align:center;border:0;font-weight:700}
+.lesson{border-left:4px solid var(--ac);padding:6px 12px;margin:12px 0;font-size:.95rem;color:var(--mut)}
+.bar{height:6px;background:var(--bd);border-radius:4px;margin:4px 0 14px}.bar i{display:block;height:100%;background:var(--ac);border-radius:4px}
+ol{padding-left:20px}li{margin-bottom:8px}
+</style></head><body><main>
+<h1>Prosperitia: Simulador de Crisis Económica</h1>
+<div class="sub">Eres la Ministra o el Ministro de Economía. Cada decisión tiene costos.</div>
+<div id="stats" class="stats" style="margin-top:12px"></div>
+<div id="bar" class="bar"><i></i></div>
+<div id="app"></div>
+</main>
+<script>
+const S0={i:50,u:9,g:-2,d:60,a:50};
+const K={i:['Inflación','%',1],u:['Desempleo','%',1],g:['Crecimiento PIB','%',0],d:['Deuda/PIB','%',1],a:['Aprobación','%',0]};
+// Cada opción: [texto, destino, efectos, lección económica]
+const N={
+n0:{t:'Escenario 0: Prosperitia en llamas',c:['Escasez','Incentivos'],x:'La inflación llegó al 50 %, hay desabasto de energía y los transportistas están en huelga: los anaqueles se vacían. El presidente te da una semana para presentar un plan. Con recursos limitados, cada medida tiene un costo. ¿Qué haces primero?',o:[
+['A) Controlar los precios de la canasta básica','a1',{i:-12,u:1,g:-1,d:0,a:8},'Un precio máximo por debajo del equilibrio reduce el incentivo a producir y vender: baja el precio en papel, pero crece la demanda y cae la oferta.'],
+['B) Subir la tasa de interés para frenar la inflación','b1',{i:-15,u:3,g:-2,d:3,a:-4},'Tasas más altas encarecen el crédito y enfrían la demanda. Trade-off clásico: menos inflación a cambio de menos inversión y empleo.'],
+['C) Negociar con los transportistas subsidiando el diesel','c1',{i:3,u:0,g:1,d:8,a:5},'El subsidio resuelve el problema inmediato, pero su costo de oportunidad es lo que el gobierno deja de financiar con ese dinero (salud, educación).']]},
+a1:{t:'Decisión 2: El control de precios generó desabasto',c:['Escasez','Mercado negro','Incentivos'],x:'Los productores venden menos porque el precio tope no cubre sus costos. Aparecen filas, acaparamiento y mercado negro donde la leche cuesta el triple. ¿Qué haces ahora?',o:[
+['Importar alimentos usando las reservas internacionales','d1',{i:-5,u:0,g:0,d:2,a:3},'Importar alivia la escasez, pero las reservas tienen usos alternativos: defender la moneda. Es un costo de oportunidad directo.'],
+['Subsidiar a los productores para que vuelvan a vender','d2',{i:-2,u:-1,g:2,d:10,a:4},'Cambias los incentivos con dinero público: reaparece la oferta, pero el déficit fiscal crece y alguien lo pagará después.']]},
+b1:{t:'Decisión 2: La alta tasa frenó la inversión',c:['Trade-offs','Desempleo','Costo de oportunidad'],x:'La inflación empieza a ceder, pero las empresas cancelan proyectos, el crédito se seca y el desempleo sube. Hay protestas. ¿Cuál es tu siguiente movimiento?',o:[
+['Austeridad: recortar el gasto público','d3',{i:-8,u:3,g:-2,d:-6,a:-10},'Recortar reduce el déficit y presiona la inflación, pero contrae la demanda agregada y golpea a quienes dependen de programas sociales.'],
+['Crear un programa de empleo temporal con deuda','d2',{i:2,u:-3,g:1,d:9,a:6},'Sostienes el ingreso de las familias hoy, pero trasladas el costo a las finanzas futuras: consumo presente contra deuda futura.']]},
+c1:{t:'Decisión 2: El subsidio abrió un hoyo fiscal',c:['Costo de oportunidad','Recursos limitados'],x:'Los camiones circulan, pero el subsidio al diesel cuesta 3 % del PIB y la tesorería se queda sin liquidez. Hay tres caminos, ninguno gratuito.',o:[
+['Imprimir dinero para pagar el subsidio','endHiper',{i:40,u:4,g:-6,d:15,a:-25},'Financiar el gasto con emisión aumenta la oferta de dinero sin más bienes: es la receta clásica de la hiperinflación.'],
+['Subir el IVA para financiarlo','d3',{i:2,u:1,g:-1,d:-8,a:-12},'Un impuesto al consumo recauda rápido, pero es regresivo: pesa más sobre los hogares pobres y desincentiva el gasto.'],
+['Importar gas y reconvertir la energía','e1',{i:-3,u:0,g:1,d:6,a:2},'Inviertes en resolver la causa (la escasez de energía) y no el síntoma, pero rinde frutos a mediano plazo y cuesta hoy.']]},
+d1:{t:'Decisión 3: Reservas agotadas',c:['Tipo de cambio','Costo de oportunidad'],x:'Las reservas bajaron a un mínimo. Los especuladores apuestan contra la moneda de Prosperitia y el tipo de cambio se tambalea. ¿Qué haces?',o:[
+['Dejar flotar la moneda (devaluación)','endEstanf',{i:10,u:2,g:-2,d:5,a:-10},'La devaluación abarata las exportaciones, pero encarece lo importado y alimenta la inflación otra vez.'],
+['Pedir un préstamo al FMI con condiciones','endLenta',{i:-10,u:2,g:1,d:10,a:-5},'Obtienes liquidez y credibilidad a cambio de ajustes: cedes autonomía de política económica como costo.']]},
+d2:{t:'Decisión 3: Déficit fiscal y desconfianza',c:['Deuda','Incentivos','Trade-offs'],x:'El déficit se disparó. Las calificadoras amenazan con bajar la nota del país y los bonos exigen tasas altísimas. ¿Cómo cierras la brecha?',o:[
+['Reforma fiscal progresiva y gasto focalizado','endLenta',{i:-12,u:1,g:2,d:-10,a:-4},'Recaudar mejor y gastar donde rinde más mejora la eficiencia, pero cuesta capital político y los resultados tardan.'],
+['Que el banco central financie el déficit','endHiper',{i:35,u:3,g:-5,d:10,a:-22},'La monetización del déficit destruye el poder adquisitivo: todos pagan un impuesto oculto, el inflacionario.']]},
+d3:{t:'Decisión 4: Malestar social y huelgas',c:['Incentivos','Trade-offs','Equidad'],x:'El ajuste dejó heridas: sindicatos, comerciantes y transportistas amenazan con un paro nacional. El país necesita un acuerdo o una demostración de fuerza.',o:[
+['Pacto social: salarios, precios y metas concertadas','endRec',{i:-14,u:-1,g:2,d:-4,a:12},'Coordinar expectativas ayuda a que precios y salarios no se persigan entre sí. Exige que todos cedan algo.'],
+['Mantener la línea dura sin negociar','endEstanf',{i:5,u:3,g:-3,d:2,a:-18},'Sin acuerdo, los agentes se protegen subiendo precios y salarios: la inflación persiste con desempleo alto.']]},
+e1:{t:'Decisión 3: Inversión energética en marcha',c:['Recursos limitados','Inversión'],x:'Los apagones disminuyen, pero la reconversión requiere mucho capital y tecnología. Debes decidir quién será dueño y operador del nuevo sistema.',o:[
+['Alianza público-privada con reglas claras','endLenta',{i:-10,u:-2,g:3,d:-2,a:8},'Los incentivos de la inversión privada y la regulación del Estado combinan eficiencia con acceso, a cambio de ceder parte de la renta.'],
+['Nacionalizar el sector energético','endDeuda',{i:2,u:1,g:-1,d:20,a:-6},'El Estado controla el recurso, pero absorbe todo el costo de inversión y el riesgo, sin capital para otras prioridades.']]}
+};
+const E={
+endHiper:['Final: Hiperinflación y caos social','El dinero pierde valor cada día. Los salarios no alcanzan, el trueque reaparece y el país entra en una crisis política. Financiar el gasto con emisión rompió la confianza en la moneda.'],
+endEstanf:['Final: Estanflación persistente','Los precios siguen subiendo mientras la economía no crece y el desempleo es alto. No lograste frenar la inflación sin pagar el costo en producción y empleo.'],
+endLenta:['Final: Recuperación lenta pero sostenida','Los ajustes duelen, pero la inflación baja, las cuentas públicas mejoran y regresa la inversión. Prosperitia sale de la crisis sin milagros ni atajos.'],
+endRec:['Final: Recesión controlada','El pacto social contuvo la inflación a cambio de un año de bajo crecimiento. Hubo costo, pero se evitó el colapso y hay base para la recuperación.'],
+endDeuda:['Final: Crisis de deuda','La energía mejoró, pero el Estado asumió una carga que no podía financiar. Los intereses consumen el presupuesto y se requiere un rescate externo.']};
+let s,h,step;
+const $=id=>document.getElementById(id);
+function stats(prev){$('stats').innerHTML=Object.keys(K).map(k=>{const v=s[k],p=prev?prev[k]:v,d=v-p;const col=d==0?'':((k=='a'||k=='g')==(d>0)?'dn':'up');
+return `<div class="st"><span>${K[k][0]}</span><b>${v.toFixed(K[k][2])}${K[k][1]}</b><span class="${col}">${d==0?'':(d>0?'▲ +':'▼ ')+d.toFixed(K[k][2]==1?1:0)}</span></div>`}).join('');
+$('bar').firstElementChild.style.width=Math.min(100,step/4*100)+'%'}
+function clamp(){s.i=Math.max(0,s.i);s.u=Math.max(2,s.u);s.d=Math.max(20,s.d);s.a=Math.min(100,Math.max(0,s.a))}
+function start(){s={...S0};h=[];step=0;stats();show('n0')}
+function show(id){const n=N[id];
+$('app').innerHTML=`<div class="card"><div>${n.c.map(c=>`<span class="tag">${c}</span>`).join('')}</div><h2>${n.t}</h2><p>${n.x}</p>${n.o.map((o,j)=>`<button data-j="${j}">${o[0]}</button>`).join('')}</div>`;
+document.querySelectorAll('#app button').forEach(b=>b.onclick=()=>pick(id,+b.dataset.j))}
+function pick(id,j){const o=N[id].o[j],prev={...s};
+for(const k in o[2])s[k]+=o[2][k];clamp();step++;h.push([N[id].t,o[0],o[3]]);stats(prev);
+if(E[o[1]])return end(o[1],o[3]);
+$('app').innerHTML=`<div class="card"><h2>Consecuencia</h2><div class="lesson">${o[3]}</div><button class="p" id="nx">Continuar</button></div>`;
+$('nx').onclick=()=>show(o[1])}
+function end(id,les){const e=E[id];$('bar').firstElementChild.style.width='100%';
+$('app').innerHTML=`<div class="card"><h2>${e[0]}</h2><p>${e[1]}</p><div class="lesson">${les}</div>
+<h2>Tu recorrido</h2><ol>${h.map(x=>`<li><b>${x[1]}</b><br><span class="sub">${x[2]}</span></li>`).join('')}</ol>
+<button class="p" id="rs">Intentar otra ruta</button></div>`;$('rs').onclick=start}
+start();
+</script></body></html>
